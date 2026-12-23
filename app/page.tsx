@@ -1,18 +1,17 @@
-import type { Metadata } from "next";
-
-export const metadata: Metadata = {
-  title: "EduNova AI",
-  description: "Learn smarter. Explore further. Achieve more.",
-};
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function Home() {
   return (
-    <html lang="en">
-      <body style={{ margin: 0 }}>{children}</body>
-    </html>
+    <main style={{
+      minHeight: "100vh",
+      background: "#0b1020",
+      color: "white",
+      fontFamily: "Arial",
+      padding: "50px",
+      textAlign: "center"
+    }}>
+      <h1>EduNova AI</h1>
+      <p>Learn smarter. Explore further. Achieve more.</p>
+      <p>Founded by Himakarthik Saladagu</p>
+      <button>Start Learning</button>
+    </main>
   );
 }
