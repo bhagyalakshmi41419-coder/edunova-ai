@@ -5,7 +5,7 @@ type Message={role:"user"|"assistant";content:string}; type Chat={id:string;titl
 const ideas=[["Explain a topic","Explain a difficult topic simply with an example."],["Study planner","Create a study plan for my next exam."],["Learn coding","Teach me programming step by step."],["Science discovery","Explain an interesting science concept."]];
 export default function ChatWorkspace(){
  const [chats,setChats]=useState<Chat[]>([]),[active,setActive]=useState<string|null>(null),[message,setMessage]=useState(""),[loading,setLoading]=useState(false),[dark,setDark]=useState(true),[sidebar,setSidebar]=useState(false),[about,setAbout]=useState(false),[ready,setReady]=useState(false);
- useEffect(()=>{try{const s=localStorage.getItem("edunova-chats");if(s)setChats(JSON.parse(s));setDark(localStorage.getItem("edunova-theme")!=="light")}catch{}setReady(true)},[]);
+ useEffect(()=>{if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});try{const s=localStorage.getItem("edunova-chats");if(s)setChats(JSON.parse(s));setDark(localStorage.getItem("edunova-theme")!=="light")}catch{}setReady(true)},[]);
  useEffect(()=>{if(ready){try{localStorage.setItem("edunova-chats",JSON.stringify(chats));localStorage.setItem("edunova-theme",dark?"dark":"light")}catch{}}},[chats,dark,ready]);
  const current=chats.find(c=>c.id===active),messages=current?.messages??[];
  function fresh(){setActive(null);setMessage("");setSidebar(false)}
