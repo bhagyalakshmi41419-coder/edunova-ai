@@ -1,16 +1,36 @@
 import { NextResponse } from "next/server";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { GoogleGenerativeAI, Content } from "@google/generative-ai";
+
+type IncomingMessage = { role: "user" | "assistant"; content: string };
 
 export async function POST(request: Request) {
   try {
-    const { message } = await request.json();
+    const body = await request.json();
+    const message = body?.message;
+    const rawHistory = body?.history;
 
-    if (!message || typeof message !== "string") {
+    if (typeof message !== "string" || !message.trim() || message.length > 6000) {
       return NextResponse.json(
-        { error: "Please enter a message." },
+        { error: "Please enter a message under 6,000 characters." },
         { status: 400 }
       );
     }
+
+    const history: Content[] = Array.isArray(rawHistory)
+      ? rawHistory
+          .filter(
+            (item: IncomingMessage) =>
+              item &&
+              (item.role === "user" || item.role === "assistant") &&
+              typeof item.content === "string" &&
+              item.content.trim().length > 0
+          )
+          .slice(-12)
+          .map((item: IncomingMessage) => ({
+            role: item.role === "assistant" ? "model" : "user",
+            parts: [{ text: item.content.slice(0, 6000) }],
+          }))
+      : [];
 
     const apiKey = process.env.GEMINI_API_KEY;
 
@@ -25,10 +45,11 @@ export async function POST(request: Request) {
     const model = ai.getGenerativeModel({
       model: "gemini-2.5-flash",
       systemInstruction:
-        "You are EduNova AI, a helpful education assistant. Explain concepts clearly and encourage students to learn.",
+        "You are EduNova AI, a helpful education assistant. Explain concepts clearly, adapt to the student's level, remember the context of this conversation, and encourage independent learning. If a student asks a follow-up, use the earlier conversation when relevant.",
     });
 
-    const result = await model.generateContent(message);
+    const chat = model.startChat({ history });
+    const result = await chat.sendMessage(message.trim());
 
     return NextResponse.json({
       reply: result.response.text(),
